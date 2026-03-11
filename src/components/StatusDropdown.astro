@@ -1,0 +1,44 @@
+---
+// src/components/StatusDropdown.astro
+interface Props {
+    id: string;
+    status: string;
+}
+
+const { id, status } = Astro.props;
+
+const statuses = [
+    { value: "applied", label: "Applied", color: "text-info" },
+    { value: "interviewing", label: "Interviewing", color: "text-warning" },
+    { value: "offer", label: "Offer", color: "text-success" },
+    { value: "rejected", label: "Rejected", color: "text-error" },
+];
+
+const currentStatus = statuses.find((s) => s.value === status) || statuses[0];
+---
+
+<form
+    method="POST"
+    action="/api/update-status"
+    class="inline-block m-0 p-0"
+    onclick="event.stopPropagation()"
+>
+    <input type="hidden" name="id" value={id} />
+    <select
+        name="status"
+        class={`select select-sm select-bordered font-medium bg-base-100 ${currentStatus.color}`}
+        onchange="this.form.submit()"
+    >
+        {
+            statuses.map((s) => (
+                <option
+                    value={s.value}
+                    selected={s.value === status}
+                    class={s.color}
+                >
+                    {s.label}
+                </option>
+            ))
+        }
+    </select>
+</form>

@@ -1,0 +1,29 @@
+---
+// src/components/StatusBadge.astro
+interface Props {
+    status: string;
+}
+
+const { status } = Astro.props;
+
+const badgeClass: Record<string, string> = {
+    applied: "badge-primary",
+    interviewing: "badge-warning",
+    offer: "badge-success",
+    rejected: "badge-error",
+};
+
+const label: Record<string, string> = {
+    applied: "Applied",
+    interviewing: "Interviewing",
+    offer: "Offer",
+    rejected: "Rejected",
+};
+
+const colorClass = badgeClass[status] ?? "badge-ghost";
+const displayLabel = label[status] ?? status;
+---
+
+<span class={`badge ${colorClass} badge-sm font-medium`}>
+    {displayLabel}
+</span>

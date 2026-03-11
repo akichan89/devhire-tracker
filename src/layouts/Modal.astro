@@ -1,0 +1,30 @@
+---
+interface Props {
+    id: string;
+    company: string;
+    role: string;
+}
+
+const { id, company, role } = Astro.props;
+---
+
+<dialog id={`delete_modal_${id}`} class="modal">
+    <div class="modal-box">
+        <h3 class="text-lg font-bold text-error">Delete Application</h3>
+        <p class="py-4">
+            Are you sure you want to delete your application to <strong
+                >{company}</strong
+            > for the <strong>{role}</strong> position? This cannot be undone.
+        </p>
+        <div class="modal-action">
+            <form method="dialog">
+                <button class="btn">Cancel</button>
+            </form>
+            <form method="POST" action="/api/applications">
+                <input type="hidden" name="_action" value="delete" />
+                <input type="hidden" name="id" value={id} />
+                <button class="btn btn-error">Delete</button>
+            </form>
+        </div>
+    </div>
+</dialog>

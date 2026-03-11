@@ -1,0 +1,137 @@
+---
+// src/pages/index.astro
+import Layout from "../layouts/Layout.astro";
+import Modal from "../layouts/Modal.astro";
+import { db } from "../db/index";
+import { applications } from "../db/schema";
+import { desc, eq } from "drizzle-orm";
+import StatusDropdown from "../components/StatusDropdown.astro";
+import StatsBar from "../components/StatsBar.astro";
+
+const userId = Astro.cookies.get("userId")?.value;
+if (!userId) {
+	return Astro.redirect("/login");
+}
+
+// Fetch all applications for user, newest first
+const allApplications = await db
+	.select()
+	.from(applications)
+	.where(eq(applications.userId, userId))
+	.orderBy(desc(applications.appliedAt));
+
+// Count by status for the stats bar
+const total = allApplications.length;
+const applied = allApplications.filter((a) => a.status === "applied").length;
+const interviewing = allApplications.filter(
+	(a) => a.status === "interviewing",
+).length;
+const offers = allApplications.filter((a) => a.status === "offer").length;
+const rejected = allApplications.filter((a) => a.status === "rejected").length;
+
+// Filter applications based on URL parameter
+const filterStatus = Astro.url.searchParams.get("status") || "all";
+const displayedApplications = filterStatus === "all" 
+	? allApplications 
+	: allApplications.filter(app => app.status === filterStatus);
+---
+
+<!-- TODO: refactor this into resuable card components -->
+<Layout title="DevHire Tracker">
+	<!-- Navbar -->
+	<div class="navbar bg-base-100 border-b border-base-300 mb-8">
+		<div class="flex-1">
+			<a href="/" class="btn btn-ghost text-xl">DevHire Tracker</a>
+		</div>
+		<div class="flex-none gap-2">
+			{userId ? (
+				<form method="POST" action="/api/auth/logout" class="inline">
+					<button type="submit" class="btn btn-ghost">Logout</button>
+				</form>
+			) : (
+				<>
+					<a href="/login" class="btn btn-ghost">Login</a>
+					<a href="/signup" class="btn btn-primary">Sign Up</a>
+				</>
+			)}
+		</div>
+	</div>
+
+	<div class="max-w-4xl mx-auto p-4 md:p-8 pt-0">
+		<!-- Header -->
+		<div class="flex items-center justify-between mb-8">
+			<div>
+				<h1 class="text-3xl font-bold">Your Applications</h1>
+				<p class="text-base-content/60 mt-1">
+					Your job search, organized.
+				</p>
+			</div>
+			<a href="/add" class="btn btn-primary">+ Add Application</a>
+		</div>
+
+		<!-- Stats bar -->
+		<StatsBar total={total} applied={applied} interviewing={interviewing} offers={offers} rejected={rejected} currentFilter={filterStatus} />
+
+ <!-- Applications list -->
+		<div class="space-y-4">
+		{allApplications.length === 0 ? (
+			<!-- Empty state -->
+			<div class="text-center py-16">
+			<p class="text-5xl mb-4">📋</p>
+			<p class="text-xl font-semibold">No applications yet</p>
+			<p class="text-base-content/50 mt-2">Hit that button up top and add your first one.</p>
+			</div>
+		) : (
+			displayedApplications.map((app) => (
+			<div class="collapse collapse-arrow bg-base-100 border border-base-300 mb-3">
+				<input type="checkbox" />
+				<div class="collapse-title font-semibold flex items-center justify-between pr-10">
+					<span>{app.company}</span>
+					<div class="z-10 relative" onclick="event.stopPropagation()">
+						<StatusDropdown id={app.id} status={app.status} />
+					</div>
+				</div>
+				<div class="collapse-content">
+					<p class="text-base-content/80 font-medium mb-1">{app.role}</p>
+					
+					<div class="mt-4 space-y-3">
+						{app.applicationLink && (
+							<p class="text-sm"><span class="font-medium text-base-content/70 mr-2">Link:</span><a href={app.applicationLink} target="_blank" rel="noopener noreferrer" class="link link-primary break-all">{app.applicationLink}</a></p>
+						)}
+						{app.source && (
+							<p class="text-sm"><span class="font-medium text-base-content/70 mr-2">Source:</span><span class="text-base-content/60">{app.source}</span></p>
+						)}
+						{app.description && (
+							<div>
+								<span class="font-medium text-sm text-base-content/70">Description:</span>
+								<p class="text-sm text-base-content/60 mt-1 whitespace-pre-wrap">{app.description}</p>
+							</div>
+						)}
+						{app.notes && (
+							<div>
+								<span class="font-medium text-sm text-base-content/70">Notes:</span>
+								<p class="text-sm text-base-content/60 mt-1 whitespace-pre-wrap">{app.notes}</p>
+							</div>
+						)}
+					</div>
+
+					<div class="flex items-center justify-between mt-4">
+						<div class="text-xs text-base-content/40 flex flex-col gap-1">
+							<span>Added {app.appliedAt?.toLocaleDateString()}</span>
+							{app.updatedAt && app.updatedAt.getTime() !== app.appliedAt?.getTime() && (
+								<span>Updated {app.updatedAt.toLocaleDateString()}</span>
+							)}
+						</div>
+						<div class="flex items-center gap-2">
+							<a href={`/edit/${app.id}`} class="btn btn-sm btn-ghost">Edit</a>
+							<button type="button" class="btn btn-sm btn-ghost text-error" onclick={`document.getElementById('delete_modal_${app.id}').showModal()`}>Delete</button>
+							<Modal id={app.id} company={app.company} role={app.role} />
+						</div>
+					</div>
+				</div>
+			</div>
+			))
+		)}
+		</div>
+	</div>
+</Layout>

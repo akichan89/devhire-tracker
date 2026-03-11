@@ -1,0 +1,33 @@
+{
+  "name": "devhire-tracker",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/node": "^10.0.0",
+    "@trigger.dev/sdk": "4.4.3",
+    "astro": "^6.0.1",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.3.1",
+    "drizzle-orm": "^0.45.1",
+    "pg": "^8.20.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.1",
+    "@trigger.dev/build": "4.4.3",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/pg": "^8.18.0",
+    "daisyui": "^5.5.19",
+    "drizzle-kit": "^0.31.9",
+    "tailwindcss": "^4.2.1",
+    "tsx": "^4.21.0"
+  }
+}

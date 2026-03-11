@@ -1,0 +1,70 @@
+---
+interface Props {
+    total: number;
+    applied: number;
+    interviewing: number;
+    offers: number;
+    rejected: number;
+    currentFilter: string;
+}
+
+const { total, applied, interviewing, offers, rejected, currentFilter } =
+    Astro.props;
+---
+
+<div class="stats shadow w-full mb-8">
+    <a
+        href="/?status=all"
+        class:list={[
+            "stat bg-base-200 p-8 rounded-xl cursor-pointer hover:bg-base-300 transition-colors",
+            { "card-border bg-primary": currentFilter === "all" },
+        ]}
+    >
+        <div class="stat-title">Total</div>
+        <div class="stat-value">{total}</div>
+    </a>
+    <a
+        href="/?status=applied"
+        class:list={[
+            "stat bg-base-200 p-8 rounded-xl cursor-pointer hover:bg-base-300 transition-colors",
+            { "card-border bg-primary": currentFilter === "applied" },
+        ]}
+    >
+        <div class="stat-title">Applied</div>
+        <div class="stat-value text-info">{applied}</div>
+    </a>
+    <a
+        href="/?status=interviewing"
+        class:list={[
+            "stat bg-base-200 p-8 rounded-xl cursor-pointer hover:bg-base-300 transition-colors",
+            {
+                "card-border bg-primary": currentFilter === "interviewing",
+            },
+        ]}
+    >
+        <div class="stat-title">Interviewing</div>
+        <div class="stat-value text-warning">{interviewing}</div>
+    </a>
+    <a
+        href="/?status=offer"
+        class:list={[
+            "stat bg-base-200 p-8 rounded-xl cursor-pointer hover:bg-base-300 transition-colors",
+            { "card-border bg-primary": currentFilter === "offer" },
+        ]}
+    >
+        <div class="stat-title">Offers</div>
+        <div class="stat-value text-success">{offers}</div>
+    </a>
+    <a
+        href="/?status=rejected"
+        class:list={[
+            "stat bg-base-200 p-8 rounded-xl cursor-pointer hover:bg-base-300 transition-colors",
+            {
+                "card-border bg-primary": currentFilter === "rejected",
+            },
+        ]}
+    >
+        <div class="stat-title">Rejected</div>
+        <div class="stat-value text-error">{rejected}</div>
+    </a>
+</div>

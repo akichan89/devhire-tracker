@@ -1,0 +1,146 @@
+---
+// src/pages/add.astro
+import Layout from "../layouts/Layout.astro";
+
+const userId = Astro.cookies.get("userId")?.value;
+if (!userId) {
+    return Astro.redirect("/login");
+}
+---
+
+<Layout title="Add Application — DevHire Tracker">
+    <div class="max-w-2xl mx-auto p-8">
+        <!-- Back link -->
+        <a href="/" class="btn btn-ghost btn-sm mb-6">← Back to list</a>
+
+        <div class="card bg-base-200 shadow-xl">
+            <div class="card-body">
+                <h1 class="card-title text-2xl mb-6">Add Job Application</h1>
+
+                <form
+                    method="POST"
+                    action="/api/applications"
+                    class="space-y-5"
+                >
+                    <!-- Company -->
+                    <div class="form-control">
+                        <label class="label" for="company">
+                            <span class="label-text font-medium">Company *</span
+                            >
+                        </label>
+                        <input
+                            id="company"
+                            name="company"
+                            type="text"
+                            placeholder="Acme Corp"
+                            class="input input-bordered w-full"
+                            required
+                        />
+                    </div>
+
+                    <!-- Role -->
+                    <div class="form-control">
+                        <label class="label" for="role">
+                            <span class="label-text font-medium">Role *</span>
+                        </label>
+                        <input
+                            id="role"
+                            name="role"
+                            type="text"
+                            placeholder="Frontend Developer"
+                            class="input input-bordered w-full"
+                            required
+                        />
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-control">
+                        <label class="label" for="status">
+                            <span class="label-text font-medium">Status</span>
+                        </label>
+                        <select
+                            id="status"
+                            name="status"
+                            class="select select-bordered w-full"
+                        >
+                            <option value="applied">Applied</option>
+                            <option value="interviewing">Interviewing</option>
+                            <option value="offer">Offer</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <!-- Application Link -->
+                    <div class="form-control">
+                        <label class="label" for="applicationLink">
+                            <span class="label-text font-medium"
+                                >Application Link</span
+                            >
+                            <span class="label-text-alt">Optional</span>
+                        </label>
+                        <input
+                            id="applicationLink"
+                            name="applicationLink"
+                            type="url"
+                            placeholder="https://company.com/jobs/123"
+                            class="input input-bordered w-full"
+                        />
+                    </div>
+
+                    <!-- Source -->
+                    <div class="form-control">
+                        <label class="label" for="source">
+                            <span class="label-text font-medium">Source</span>
+                            <span class="label-text-alt">Optional</span>
+                        </label>
+                        <input
+                            id="source"
+                            name="source"
+                            type="text"
+                            placeholder="LinkedIn, Indeed, Company Site, etc."
+                            class="input input-bordered w-full"
+                        />
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-control">
+                        <label class="label" for="description">
+                            <span class="label-text font-medium"
+                                >Description</span
+                            >
+                            <span class="label-text-alt">Optional</span>
+                        </label>
+                        <textarea
+                            id="description"
+                            name="description"
+                            placeholder="Brief job description or key requirements..."
+                            class="textarea textarea-bordered w-full h-24"
+                        ></textarea>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="form-control">
+                        <label class="label" for="notes">
+                            <span class="label-text font-medium">Notes</span>
+                            <span class="label-text-alt">Optional</span>
+                        </label>
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            placeholder="How did you find this role? Any contacts? Interview notes..."
+                            class="textarea textarea-bordered w-full h-28"
+                        ></textarea>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="card-actions justify-end mt-4">
+                        <a href="/" class="btn btn-ghost">Cancel</a>
+                        <button type="submit" class="btn btn-primary"
+                            >Save Application</button
+                        >
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</Layout>
